@@ -713,6 +713,32 @@ h2 { font: 600 clamp(1.85rem, 3.6vw, 2.8rem)/1.08 var(--f-display); letter-spaci
 
 </script>
 
-<elevenlabs-convai agent-id="agent_3901m4h06y85evxsr2pjhf7850tj"></elevenlabs-convai>
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script></body>
+<style>
+elevenlabs-convai { position:fixed; right:0; bottom:0; z-index:10000; }
+#voice-backup { position:fixed; right:16px; bottom:20px; z-index:9999; padding:14px 20px; border-radius:32px; background:#174bbb; color:white; font:600 16px system-ui; text-decoration:none; box-shadow:0 5px 22px #10265340; }
+</style>
+<a id="voice-backup" href="https://elevenlabs.io/app/talk-to?agent_id=agent_3901m4h06y85evxsr2pjhf7850tj" target="_blank" rel="noopener noreferrer">Talk to our AI receptionist</a>
+<script>
+(function () {
+  const widget = document.querySelector('elevenlabs-convai');
+  const backup = document.getElementById('voice-backup');
+  function checkWidget() {
+    const root = widget.shadowRoot || widget;
+    if (Array.from(root.querySelectorAll('button')).some(b => b.offsetWidth && b.offsetHeight)) {
+      backup.hidden = true;
+      return;
+    }
+    setTimeout(checkWidget, 1000);
+  }
+  checkWidget();
+  const loader = document.querySelector('script[src*="unpkg.com/@elevenlabs/convai-widget-embed"]');
+  if (loader) loader.addEventListener('error', function () {
+    if (customElements.get('elevenlabs-convai')) return;
+    const retry = document.createElement('script');
+    retry.src = 'https://cdn.jsdelivr.net/npm/@elevenlabs/convai-widget-embed@0.35.0/dist/index.js';
+    document.body.appendChild(retry);
+  });
+})();
+</script>
+</body>
 </html>
