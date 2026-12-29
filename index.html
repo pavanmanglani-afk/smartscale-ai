@@ -735,6 +735,14 @@ elevenlabs-convai { position:fixed; right:0; bottom:0; z-index:10000; }
     backup.style.cssText = 'display:inline-block;position:static;background:none;padding:4px 0;box-shadow:none;color:#184eaa;font:500 14px system-ui;text-decoration:underline';
     backup.textContent = 'Open the receptionist in a separate tab';
     widget.after(backup);
+    widget.style.height = 'clamp(420px, 60vh, 540px)';
+    widget.style.scrollMarginTop = '105px';
+    hint.textContent = 'Select the phone icon to speak with our AI receptionist.';
+    if (location.hash === '#receptionist') {
+      setTimeout(function () {
+        if (location.hash === '#receptionist') widget.scrollIntoView({block:'center', behavior:'instant'});
+      }, 220);
+    }
   }
   mountAgent();
   const loader = document.querySelector('script[src*="unpkg.com/@elevenlabs/convai-widget-embed"]');
