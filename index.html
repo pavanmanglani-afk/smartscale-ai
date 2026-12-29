@@ -714,37 +714,36 @@ h2 { font: 600 clamp(1.85rem, 3.6vw, 2.8rem)/1.08 var(--f-display); letter-spaci
 </script>
 
 <style>
-elevenlabs-convai { position:fixed; right:0; bottom:0; z-index:10000; }
-#voice-backup { position:fixed; right:16px; bottom:20px; z-index:9999; padding:14px 20px; border-radius:32px; background:#174bbb; color:white; font:600 16px system-ui; text-decoration:none; box-shadow:0 5px 22px #10265340; }
+elevenlabs-convai {position:fixed!important;inset:0!important;display:block!important;z-index:2147483646!important;pointer-events:none!important;opacity:1!important;visibility:visible!important}
+#voice-backup {position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:18px;z-index:2147483645;background:#101a33;color:white;border-radius:32px;padding:15px 22px;box-shadow:0 6px 22px #07173938;text-decoration:none;font:600 16px system-ui}
 </style>
-<a id="voice-backup" href="https://elevenlabs.io/app/talk-to?agent_id=agent_3901m4h06y85evxsr2pjhf7850tj" target="_blank" rel="noopener noreferrer">Talk to our AI receptionist</a>
+<a id="voice-backup" href="https://elevenlabs.io/app/talk-to?agent_id=agent_3901m4h06y85evxsr2pjhf7850tj" target="_blank" rel="noopener noreferrer">☎ Start a call</a>
 <script>
 (function () {
   const widget = document.querySelector('elevenlabs-convai');
   const backup = document.getElementById('voice-backup');
-  widget.setAttribute('layout','page');
-  widget.setAttribute('always-expanded','true');
-  function mountAgent() {
-    const hint = document.querySelector('#receptionist .rec-hint');
-    if (!hint) return requestAnimationFrame(mountAgent);
-    hint.textContent = 'Choose voice or text below to start a conversation.';
-    hint.parentElement.style.minWidth = '0';
-    hint.parentElement.style.width = '100%';
-    widget.style.cssText = 'display:block; position:relative; inset:auto; width:100%; height:clamp(330px,52vh,480px); margin:16px 0; border:1px solid #d9e2f2; border-radius:18px; overflow:hidden; z-index:1; pointer-events:auto';
-    hint.after(widget);
-    backup.style.cssText = 'display:inline-block;position:static;background:none;padding:4px 0;box-shadow:none;color:#184eaa;font:500 14px system-ui;text-decoration:underline';
-    backup.textContent = 'Open the receptionist in a separate tab';
-    widget.after(backup);
-    widget.style.height = 'clamp(420px, 60vh, 540px)';
-    widget.style.scrollMarginTop = '105px';
-    hint.textContent = 'Select the phone icon to speak with our AI receptionist.';
-    if (location.hash === '#receptionist') {
-      setTimeout(function () {
-        if (location.hash === '#receptionist') widget.scrollIntoView({block:'center', behavior:'instant'});
-      }, 220);
+  function reveal() {
+    const root = widget.shadowRoot;
+    if (!root) return;
+    const buttons = Array.from(root.querySelectorAll('button'));
+    const call = buttons.find(b => /start a call/i.test(b.textContent+' '+b.getAttribute('aria-label')) && b.offsetWidth);
+    if (call) {
+      for (let el = call; el; el = el.parentElement) {
+        if (getComputedStyle(el).opacity === '0') el.style.setProperty('opacity','1','important');
+      }
     }
+    backup.hidden = buttons.some(b => {
+      const r = b.getBoundingClientRect();
+      return r.width > 10 && r.height > 10 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && (!b.checkVisibility || b.checkVisibility({opacityProperty:true,visibilityProperty:true}));
+    });
   }
-  mountAgent();
+  customElements.whenDefined('elevenlabs-convai').then(function () {
+    setTimeout(function () {
+      reveal();
+      if (widget.shadowRoot) new MutationObserver(() => setTimeout(reveal,350)).observe(widget.shadowRoot,{childList:true,subtree:true});
+      window.addEventListener('resize',reveal);
+    },600);
+  });
   const loader = document.querySelector('script[src*="unpkg.com/@elevenlabs/convai-widget-embed"]');
   if (loader) loader.addEventListener('error', function () {
     if (customElements.get('elevenlabs-convai')) return;
