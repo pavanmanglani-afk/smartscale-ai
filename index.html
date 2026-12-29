@@ -722,15 +722,21 @@ elevenlabs-convai { position:fixed; right:0; bottom:0; z-index:10000; }
 (function () {
   const widget = document.querySelector('elevenlabs-convai');
   const backup = document.getElementById('voice-backup');
-  function checkWidget() {
-    const root = widget.shadowRoot || widget;
-    if (Array.from(root.querySelectorAll('button')).some(b => b.offsetWidth && b.offsetHeight)) {
-      backup.hidden = true;
-      return;
-    }
-    setTimeout(checkWidget, 1000);
+  widget.setAttribute('layout','page');
+  widget.setAttribute('always-expanded','true');
+  function mountAgent() {
+    const hint = document.querySelector('#receptionist .rec-hint');
+    if (!hint) return requestAnimationFrame(mountAgent);
+    hint.textContent = 'Choose voice or text below to start a conversation.';
+    hint.parentElement.style.minWidth = '0';
+    hint.parentElement.style.width = '100%';
+    widget.style.cssText = 'display:block; position:relative; inset:auto; width:100%; height:clamp(330px,52vh,480px); margin:16px 0; border:1px solid #d9e2f2; border-radius:18px; overflow:hidden; z-index:1; pointer-events:auto';
+    hint.after(widget);
+    backup.style.cssText = 'display:inline-block;position:static;background:none;padding:4px 0;box-shadow:none;color:#184eaa;font:500 14px system-ui;text-decoration:underline';
+    backup.textContent = 'Open the receptionist in a separate tab';
+    widget.after(backup);
   }
-  checkWidget();
+  mountAgent();
   const loader = document.querySelector('script[src*="unpkg.com/@elevenlabs/convai-widget-embed"]');
   if (loader) loader.addEventListener('error', function () {
     if (customElements.get('elevenlabs-convai')) return;
