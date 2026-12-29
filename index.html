@@ -725,24 +725,25 @@ elevenlabs-convai {position:fixed!important;inset:0!important;display:block!impo
   function reveal() {
     const root = widget.shadowRoot;
     if (!root) return;
-    const buttons = Array.from(root.querySelectorAll('button'));
-    const call = buttons.find(b => /start a call/i.test(b.textContent+' '+b.getAttribute('aria-label')) && b.offsetWidth);
-    if (call) {
-      for (let el = call; el; el = el.parentElement) {
+    const controls = root.querySelectorAll('button, textarea, input');
+    for (const control of controls) {
+      if (!control.offsetWidth || !control.offsetHeight) continue;
+      backup.hidden = true;
+      control.style.setProperty('pointer-events','auto','important');
+      for (let el = control; el; el = el.parentElement) {
         if (getComputedStyle(el).opacity === '0') el.style.setProperty('opacity','1','important');
       }
     }
-    backup.hidden = buttons.some(b => {
-      const r = b.getBoundingClientRect();
-      return r.width > 10 && r.height > 10 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && (!b.checkVisibility || b.checkVisibility({opacityProperty:true,visibilityProperty:true}));
-    });
   }
   customElements.whenDefined('elevenlabs-convai').then(function () {
-    setTimeout(function () {
+    function connect() {
+      if (!widget.shadowRoot) return setTimeout(connect,250);
+      new MutationObserver(() => setTimeout(reveal,300)).observe(widget.shadowRoot,{childList:true,subtree:true});
       reveal();
-      if (widget.shadowRoot) new MutationObserver(() => setTimeout(reveal,350)).observe(widget.shadowRoot,{childList:true,subtree:true});
+      setTimeout(reveal,1000);
       window.addEventListener('resize',reveal);
-    },600);
+    }
+    connect();
   });
   const loader = document.querySelector('script[src*="unpkg.com/@elevenlabs/convai-widget-embed"]');
   if (loader) loader.addEventListener('error', function () {
